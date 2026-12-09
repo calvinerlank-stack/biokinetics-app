@@ -25,7 +25,7 @@
         </div>
         <div>
           <h1 id="headerTitle" class="header-title">Exercises</h1>
-          <p id="headerSubtitle" class="header-subtitle">Prescribed gym &amp; home program</p>
+          <p id="headerSubtitle" class="header-subtitle">Prescribed exercises, warm-ups &amp; stretches</p>
         </div>
       </div>
       <div class="header-actions">
@@ -41,16 +41,23 @@
       <!-- TAB 1: EXERCISES -->
       <section id="tab-exercises" class="tab-panel active" aria-label="Exercises">
         <div class="controls-stack">
-          <div class="segmented-control" role="tablist" aria-label="Filter by location">
-            <button class="seg-btn active" data-loc="all" type="button">All <span class="seg-count" id="countAll">0</span></button>
-            <button class="seg-btn" data-loc="gym" type="button">Gym <span class="seg-count" id="countGym">0</span></button>
-            <button class="seg-btn" data-loc="home" type="button">Home <span class="seg-count" id="countHome">0</span></button>
+          <div class="segmented-control segmented-4" id="typeFilterSeg" role="tablist" aria-label="Filter by type">
+            <button class="seg-btn active" data-etype="all" type="button">All <span class="seg-count" id="countAll">0</span></button>
+            <button class="seg-btn" data-etype="exercise" type="button">Exercises <span class="seg-count" id="countExercise">0</span></button>
+            <button class="seg-btn" data-etype="warmup" type="button">Warm-ups <span class="seg-count" id="countWarmup">0</span></button>
+            <button class="seg-btn" data-etype="stretch" type="button">Stretches <span class="seg-count" id="countStretch">0</span></button>
+          </div>
+
+          <div class="segmented-control" id="equipFilterSeg" role="tablist" aria-label="Filter by equipment">
+            <button class="seg-btn active" data-equip="all" type="button">All Equipment</button>
+            <button class="seg-btn" data-equip="no" type="button">No Equipment</button>
+            <button class="seg-btn" data-equip="yes" type="button">Needs Equipment</button>
           </div>
 
           <div class="search-row">
             <div class="search-box">
               <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="exerciseSearch" type="search" placeholder="Search exercises, muscles, cues..." autocomplete="off" />
+              <input id="exerciseSearch" type="search" placeholder="Search exercises, target muscles, equipment..." autocomplete="off" />
               <button id="clearSearchBtn" class="icon-clear hidden" type="button" aria-label="Clear search">&times;</button>
             </div>
           </div>
@@ -62,19 +69,17 @@
       </section>
 
       <!-- TAB 2: WORKOUT -->
-      <section id="tab-workout" class="tab-panel" aria-label="Workout">
-        <!-- Rendered dynamically by app.js (launcher or active session) -->
+      <section id="tab-workout" class="tab-panel" aria-label="Log Workout">
         <div id="workoutContainer"></div>
       </section>
 
       <!-- TAB 3: HISTORY -->
       <section id="tab-history" class="tab-panel" aria-label="History">
         <div id="historyStats" class="stats-grid"></div>
-        <div class="history-filter-row">
-          <div class="segmented-control segmented-sm" role="tablist" aria-label="Filter workout history">
-            <button class="seg-btn active" data-hloc="all" type="button">All</button>
-            <button class="seg-btn" data-hloc="gym" type="button">Gym</button>
-            <button class="seg-btn" data-hloc="home" type="button">Home</button>
+        <div class="search-row" style="margin-bottom:12px;">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="historySearch" type="search" placeholder="Search past workouts or exercises..." autocomplete="off" />
           </div>
         </div>
         <div id="historyList" class="card-list"></div>
@@ -97,7 +102,7 @@
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
           <span id="activeWorkoutDot" class="live-dot hidden" aria-hidden="true"></span>
         </span>
-        <span>Workout</span>
+        <span>Log Workout</span>
       </button>
       <button class="nav-item" data-tab="history" type="button">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h4M8 18h7"/></svg>

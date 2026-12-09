@@ -1,7 +1,7 @@
 // IndexedDB persistence layer for BioKinetics Companion.
 // Stores exercises, workout logs, user-uploaded photo/video Blobs, and settings/drafts locally.
 
-import { STARTER_EXERCISES, createStarterWorkouts } from './seed.js';
+import { STARTER_EXERCISES, LEGACY_V1_SAMPLE_IDS, createStarterWorkouts } from './seed.js';
 
 const DB_NAME = 'biokinetics_companion_db';
 const DB_VERSION = 1;
@@ -72,32 +72,51 @@ export async function setMeta(key, value) {
 }
 
 export async function ensureSeeded() {
-  const seeded = await getMeta('seeded_v1', false);
-  if (seeded) return false;
+  const seededV2 = await getMeta('seeded_v2', false);
+  if (seededV2) return false;
 
   const db = await openDB();
-  const existing = await reqPromise(
-    db.transaction(STORES.EXERCISES, 'readonly').objectStore(STORES.EXERCISES).count()
+  const existingExercises = await reqPromise(
+    db.transaction(STORES.EXERCISES, 'readonly').objectStore(STORES.EXERCISES).getAll()
   );
 
-  if (existing === 0) {
-    const now = new Date().toISOString();
-    const tx = db.transaction([STORES.EXERCISES, STORES.WORKOUTS, STORES.META], 'readwrite');
-    const exStore = tx.objectStore(STORES.EXERCISES);
-    for (const ex of STARTER_EXERCISES) {
-      exStore.put({ ...ex, createdAt: now, updatedAt: now });
+  const now = new Date().toISOString();
+  const tx = db.transaction([STORES.EXERCISES, STORES.WORKOUTS, STORES.META], 'readwrite');
+  const exStore = tx.objectStore(STORES.EXERCISES);
+  const woStore = tx.objectStore(STORES.WORKOUTS);
+  const legacySet = new Set(LEGACY_V1_SAMPLE_IDS);
+
+  if (existingExercises.length > 0) {
+    // Remove legacy v1 sample items & sample workout, while preserving and migrating any user-created items.
+    for (const ex of existingExercises) {
+      if (legacySet.has(ex.id)) {
+        exStore.delete(ex.id);
+      } else {
+        exStore.put({
+          ...ex,
+          exerciseType: ex.exerciseType || 'exercise',
+          needsEquipment: typeof ex.needsEquipment === 'boolean' ? ex.needsEquipment : false,
+          equipmentText: ex.equipmentText || (ex.needsEquipment ? 'Yes' : 'No'),
+          targetMuscle: ex.targetMuscle || ex.category || '',
+          musclesPrimary: Array.isArray(ex.musclesPrimary) ? ex.musclesPrimary : [],
+          musclesSecondary: Array.isArray(ex.musclesSecondary) ? ex.musclesSecondary : [],
+          updatedAt: now
+        });
+      }
     }
-    const woStore = tx.objectStore(STORES.WORKOUTS);
-    for (const wo of createStarterWorkouts()) {
-      woStore.put(wo);
-    }
-    tx.objectStore(STORES.META).put({ key: 'seeded_v1', value: true });
-    await txDone(tx);
-    return true;
+    woStore.delete('wo-sample-1');
   }
 
-  await setMeta('seeded_v1', true);
-  return false;
+  for (const ex of STARTER_EXERCISES) {
+    exStore.put({ ...ex, createdAt: now, updatedAt: now });
+  }
+  for (const wo of createStarterWorkouts()) {
+    woStore.put(wo);
+  }
+  tx.objectStore(STORES.META).put({ key: 'active_workout_draft', value: null });
+  tx.objectStore(STORES.META).put({ key: 'seeded_v2', value: true });
+  await txDone(tx);
+  return true;
 }
 
 export async function resetToStarterLibrary() {
@@ -114,7 +133,7 @@ export async function resetToStarterLibrary() {
     tx.objectStore(STORES.WORKOUTS).put(wo);
   }
   tx.objectStore(STORES.META).put({ key: 'active_workout_draft', value: null });
-  tx.objectStore(STORES.META).put({ key: 'seeded_v1', value: true });
+  tx.objectStore(STORES.META).put({ key: 'seeded_v2', value: true });
   await txDone(tx);
 }
 
@@ -125,7 +144,7 @@ export async function clearAllData() {
   tx.objectStore(STORES.WORKOUTS).clear();
   tx.objectStore(STORES.MEDIA).clear();
   tx.objectStore(STORES.META).put({ key: 'active_workout_draft', value: null });
-  tx.objectStore(STORES.META).put({ key: 'seeded_v1', value: true });
+  tx.objectStore(STORES.META).put({ key: 'seeded_v2', value: true });
   await txDone(tx);
 }
 
@@ -376,6 +395,6 @@ export async function importBackupPayload(payload, mode = 'replace') {
   if (payload.settings && typeof payload.settings === 'object') {
     tx.objectStore(STORES.META).put({ key: 'settings', value: payload.settings });
   }
-  tx.objectStore(STORES.META).put({ key: 'seeded_v1', value: true });
+  tx.objectStore(STORES.META).put({ key: 'seeded_v2', value: true });
   await txDone(tx);
 }
